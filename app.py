@@ -1,17 +1,21 @@
+import io
 import json
 import streamlit as st
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Preformatted
+from reportlab.lib.units import mm
 from analyzer import analyze_request, build_markdown_brief
 
 st.set_page_config(page_title="BriefReady", page_icon="🧩", layout="wide")
-
 st.title("🧩 BriefReady")
 st.subheader("Turn vague project requests into clear, actionable briefs")
-st.write("Paste a client's request. BriefReady separates stated information from uncertainty and suggests questions to clarify before work begins.")
+st.write("Convert an unclear client request into an evidence-based project brief, identify gaps, and prepare questions before development begins.")
 
 with st.sidebar:
-    st.header("About this MVP")
-    st.write("This version uses transparent, rule-based text analysis. It does not send your request to an external AI service.")
-    st.caption("Review every result with the client before treating it as final.")
+    st.header("About BriefReady")
+    st.write("This MVP uses transparent, rule-based text analysis. Your request is processed in this app and is not sent to an external AI service.")
+    st.caption("Always confirm requirements with the client.")
 
 request_text = st.text_area(
     "Client's original request",
@@ -20,9 +24,9 @@ request_text = st.text_area(
 )
 
 if st.button("Analyze request", type="primary", disabled=not request_text.strip()):
-    result = analyze_request(request_text)
-    st.session_state["briefready_result"] = result
+    st.session_state["briefready_result"] = analyze_request(request_text)
     st.session_state["briefready_original"] = request_text
+    st.session_state["briefready_statuses"] = {}
 
 result = st.session_state.get("briefready_result")
 if result:
@@ -38,20 +42,18 @@ if result:
         st.markdown("#### ✅ Stated in the request")
         if result["confirmed"]:
             for item in result["confirmed"]:
-                st.write(f"• {item['detail']}")
+                st.write(f"**{item['detail']}**")
                 st.caption(f"Evidence: “{item['evidence']}”")
         else:
             st.info("No sufficiently specific details detected yet.")
-
     with middle:
         st.markdown("#### 🟡 Needs clarification")
         if result["unclear"]:
             for item in result["unclear"]:
-                st.write(f"• {item['detail']}")
-                st.caption(f"Why: {item['reason']}")
+                st.write(f"**{item['detail']}**")
+                st.caption(item["reason"])
         else:
             st.success("No obvious vague phrases detected.")
-
     with right:
         st.markdown("#### ⬜ Missing information")
         if result["missing"]:
@@ -59,6 +61,18 @@ if result:
                 st.write(f"• {item}")
         else:
             st.success("No common missing areas detected.")
+
+    st.divider()
+    st.subheader("Requirement review and client approval")
+    st.caption("Choose a status for each missing area. These are review states, not automatically approved requirements.")
+    statuses = {}
+    for i, item in enumerate(result["missing"]):
+        statuses[item] = st.selectbox(
+            item,
+            ["Pending client confirmation", "Confirmed by client", "Not applicable"],
+            key=f"status_{i}",
+        )
+    st.session_state["briefready_statuses"] = statuses
 
     st.divider()
     st.subheader("Questions to ask the client")
@@ -69,21 +83,62 @@ if result:
     st.divider()
     st.subheader("Editable project brief")
     default_brief = build_markdown_brief(
-        st.session_state["briefready_original"], result, edited_questions
+        st.session_state["briefready_original"], result, edited_questions, statuses
     )
     edited_brief = st.text_area("Review and edit before sharing", value=default_brief, height=360)
+
     st.download_button(
-        "Download project brief (.md)",
-        data=edited_brief,
-        file_name="briefready_project_brief.md",
-        mime="text/markdown",
+        "Download project brief (.md)", data=edited_brief,
+        file_name="briefready_project_brief.md", mime="text/markdown",
     )
     st.download_button(
         "Download analysis data (.json)",
-        data=json.dumps(result, indent=2, ensure_ascii=False),
-        file_name="briefready_analysis.json",
-        mime="application/json",
+        data=json.dumps({"analysis": result, "requirement_status": statuses}, indent=2, ensure_ascii=False),
+        file_name="briefready_analysis.json", mime="application/json",
+    )
+
+    pdf_buffer = io.BytesIO()
+    pdf_doc = SimpleDocTemplate(
+        pdf_buffer, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
+        topMargin=18*mm, bottomMargin=18*mm,
+    )
+    styles = getSampleStyleSheet()
+    story = [
+        Paragraph("BriefReady — Project Brief", styles["Title"]),
+        Spacer(1, 8),
+        Paragraph("Original client request", styles["Heading2"]),
+        Paragraph(st.session_state["briefready_original"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>"), styles["BodyText"]),
+        Spacer(1, 8),
+        Paragraph("Details stated in the request", styles["Heading2"]),
+    ]
+    for item in result["confirmed"]:
+        safe = item["detail"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        evidence = item["evidence"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        story.append(Paragraph(f"• <b>{safe}</b> — Evidence: {evidence}", styles["BodyText"]))
+    if not result["confirmed"]:
+        story.append(Paragraph("No sufficiently specific details detected.", styles["BodyText"]))
+    story += [Spacer(1, 6), Paragraph("Items needing clarification", styles["Heading2"])]
+    for item in result["unclear"]:
+        story.append(Paragraph(f"• <b>{item['detail']}</b>: {item['reason']}", styles["BodyText"]))
+    if not result["unclear"]:
+        story.append(Paragraph("No obvious vague phrases detected.", styles["BodyText"]))
+    story += [Spacer(1, 6), Paragraph("Missing information and review status", styles["Heading2"])]
+    for item in result["missing"]:
+        story.append(Paragraph(f"• {item}: {statuses.get(item, 'Pending client confirmation')}", styles["BodyText"]))
+    if not result["missing"]:
+        story.append(Paragraph("No common missing areas detected.", styles["BodyText"]))
+    story += [Spacer(1, 6), Paragraph("Questions for the client", styles["Heading2"])]
+    for question in edited_questions:
+        if question.strip():
+            safe = question.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            story.append(Paragraph(f"• {safe}", styles["BodyText"]))
+    story += [Spacer(1, 10), Paragraph("Approval note: Client review is required before scope, estimates, or implementation are finalized.", styles["Italic"])]
+    pdf_doc.build(story)
+    st.download_button(
+        "Download polished project brief (.pdf)", data=pdf_buffer.getvalue(),
+        file_name="BriefReady_Project_Brief.pdf", mime="application/pdf",
+        type="primary",
     )
 
 st.divider()
-st.caption("BriefReady MVP • Use as a planning aid, not as a substitute for client confirmation.")
+st.caption("BriefReady MVP • A planning aid. Client confirmation is required before treating requirements as final.")
