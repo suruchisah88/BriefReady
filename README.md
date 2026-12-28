@@ -1,29 +1,31 @@
 # BriefReady
 
-**BriefReady** turns vague project requests into structured briefs by separating details explicitly stated in the request from vague wording and common missing information.
+**BriefReady** turns vague project requests into structured project briefs by separating explicitly stated details, vague wording, and missing information.
 
-## MVP features
+## Features
 
 - Paste a client's original project request.
-- Identify a small set of concrete details and show the source sentence as evidence.
-- Flag common vague terms such as "modern", "fast", and "soon".
-- Check for common missing areas: target users, core features, platform, design references, budget, deadline, and success criteria.
-- Generate client clarification questions.
-- Edit the questions and generated brief.
-- Download the brief as Markdown and the analysis as JSON.
+- Detect selected concrete details and show the exact source sentence as evidence.
+- Flag common vague terms such as "modern", "fast", and "soon" using whole-phrase matching.
+- Check for missing areas: target users, core features, platform, design references, budget, deadline, and success criteria.
+- Generate editable clarification questions.
+- Track missing requirement review states: pending, confirmed by client, or not applicable.
+- Edit the generated project brief.
+- Download the brief as Markdown or PDF.
+- Download structured analysis and requirement statuses as JSON.
 
 ## Technology
 
 - Python
 - Streamlit
-- Python regular expressions and transparent rule-based checks
+- Regular expressions and transparent rule-based checks
+- ReportLab for PDF generation
 
 ## Run locally
 
 1. Install Python 3.10 or newer.
-2. Clone this repository.
-3. Open a terminal in the project folder.
-4. Create and activate a virtual environment:
+2. Clone this repository and open a terminal in the project folder.
+3. Create and activate a virtual environment:
 
    **Windows**
    ```powershell
@@ -37,19 +39,23 @@
    source .venv/bin/activate
    ```
 
-5. Install dependencies and start the app:
+4. Install dependencies and run:
 
    ```bash
    pip install -r requirements.txt
    streamlit run app.py
    ```
 
-## Current scope and limitations
+## Implementation approach
 
-This is an early, rule-based MVP. It does not use a hosted language model, does not guarantee complete requirement extraction, and may miss details or flag terms that need no clarification. The generated brief is a starting point and must be reviewed with the client. Do not treat inferred or missing information as approved requirements.
+The analyzer uses phrase-boundary matching for vague terms, evidence snippets from the original request for selected concrete details, and pattern-based checks for common project information. The Streamlit interface displays the analysis, allows the user to edit client questions and the brief, tracks review states, and generates Markdown, JSON, and PDF downloads.
 
-## Planned Round 3 improvements
+## Limitations
 
-1. Improve evidence-based extraction and make uncertainty handling more reliable.
-2. Add editable requirement status and a client approval checklist.
-3. Improve export and presentation options, including a polished PDF output.
+This is a rule-based MVP, not a full AI language model. It may miss requirements or flag wording that a client considers sufficiently clear. Evidence snippets show where a detected phrase appeared; they do not prove that the requirement is complete or approved. A human must review the brief with the client before implementation.
+
+## Next improvements
+
+1. Expand requirement extraction and test it against a wider set of realistic project requests.
+2. Add a shareable client review/approval workflow.
+3. Improve report styling and support more export formats.
