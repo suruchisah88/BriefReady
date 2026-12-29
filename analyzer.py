@@ -17,7 +17,7 @@ VAGUE_TERMS = {
 
 AREA_CHECKS = [
     ("Target users", [r"\buser(?:s)?\b", r"\bcustomer(?:s)?\b", r"\baudien(?:ce|ces)\b", r"\bstudent(?:s)?\b", r"\bteacher(?:s)?\b", r"\badmin(?:istrator)?s?\b"]),
-    ("Core features", [r"\bfeature(?:s)?\b", r"\bfunction(?:ality|s)?\b", r"\ballow\b", r"\benable\b", r"\bshould\b", r"\bmust\b"]),
+    ("Core features", [r"\bfeature(?:s)?\b", r"\bfunction(?:ality|s)?\b", r"\ballow\b", r"\benable\b", r"\bshould\b", r"\bmust\b", r"\bview\b", r"\bcontact\b", r"\bshow\b", r"\bdisplay\b"]),
     ("Platform or device", [r"\bwebsite\b", r"\bweb app\b", r"\bmobile app\b", r"\bandroid\b", r"\bios\b", r"\bdesktop\b"]),
     ("Design or branding references", [r"\bdesign\b", r"\bcolou?r\b", r"\bbrand(?:ing)?\b", r"\blogo\b", r"\blayout\b"]),
     ("Budget or resource limits", [r"\bbudget\b", r"\bcost\b", r"\bprice\b", r"₹", r"\$"]),
@@ -29,6 +29,8 @@ CONFIRMED_PATTERNS = [
     r"\b(?:website|web app|mobile app|android app|ios app|desktop app)\b",
     r"\b(?:login|sign up|payment|booking|search|dashboard|contact form|user profile)\b",
     r"\b(?:for|targeting)\s+(?:small businesses|students|teachers|customers|employees|business owners)\b",
+    r"\b(?:view|browse|see|display|show)\s+(?:the\s+)?products?\b",
+    r"\b(?:contact|message|call|email)\s+(?:us|the business|the bakery|the team)\b",
 ]
 
 def _sentences(text):
@@ -37,15 +39,43 @@ def _sentences(text):
 def _contains_any(text, patterns):
     return any(re.search(pattern, text, flags=re.IGNORECASE) for pattern in patterns)
 
+def _find_unclear_terms(lower):
+    # Match longer phrases first so "soon" is not separately reported inside
+    # "as soon as possible".
+    matches = []
+    covered = []
+    terms = sorted(VAGUE_TERMS.items(), key=lambda item: len(item[0]), reverse=True)
+    for term, reason in terms:
+        pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)")
+        for match in pattern.finditer(lower):
+            span = match.span()
+            if any(span[0] >= start and span[1] <= end for start, end in covered):
+                continue
+            matches.append({"detail": term, "reason": reason})
+            covered.append(span)
+    return matches
+
+def _clarification_questions(unclear):
+    terms = {item["detail"] for item in unclear}
+    questions = []
+    time_terms = {"as soon as possible", "soon"}
+    design_terms = {"modern", "attractive"}
+    if terms & time_terms:
+        questions.append("What exact delivery date or milestones do you need, and what does “as soon as possible” mean for this project?")
+    if terms & design_terms:
+        questions.append("What visual style do you mean by “modern” or “attractive”? Can you share examples or design references?")
+    grouped = time_terms | design_terms
+    for item in unclear:
+        if item["detail"] not in grouped:
+            questions.append(f"What specifically do you mean by “{item['detail']}” in this project?")
+    return questions
+
 def analyze_request(text):
     original = text.strip()
     lower = original.lower()
     sentences = _sentences(original)
 
-    unclear = []
-    for term, reason in VAGUE_TERMS.items():
-        if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", lower):
-            unclear.append({"detail": term, "reason": reason})
+    unclear = _find_unclear_terms(lower)
 
     confirmed = []
     seen = set()
@@ -63,7 +93,6 @@ def analyze_request(text):
         if not _contains_any(lower, patterns)
     ]
 
-    questions = []
     question_map = {
         "Target users": "Who will use the product, and what are their main needs?",
         "Core features": "What are the essential tasks or features the product must support?",
@@ -73,9 +102,8 @@ def analyze_request(text):
         "Deadline or milestones": "What is the required delivery date, and are there interim milestones?",
         "Success criteria": "How will you decide that the completed project is successful?",
     }
-    questions.extend(question_map[area] for area in missing)
-    for item in unclear:
-        questions.append(f"What specifically do you mean by “{item['detail']}” in this project?")
+    questions = [question_map[area] for area in missing]
+    questions.extend(_clarification_questions(unclear))
     if not questions:
         questions.append("Can you confirm that the details above accurately represent your expectations?")
 
