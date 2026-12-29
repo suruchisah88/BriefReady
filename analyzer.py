@@ -103,7 +103,17 @@ def analyze_request(text):
         "Success criteria": "How will you decide that the completed project is successful?",
     }
     questions = [question_map[area] for area in missing]
-    questions.extend(_clarification_questions(unclear))
+    clarification_questions = _clarification_questions(unclear)
+
+    # Avoid asking the same thing twice: vague design wording already creates
+    # a focused design question, and vague timing already creates a deadline question.
+    unclear_terms = {item["detail"] for item in unclear}
+    if unclear_terms & {"modern", "attractive"}:
+        questions = [q for q in questions if q != question_map["Design or branding references"]]
+    if unclear_terms & {"as soon as possible", "soon"}:
+        questions = [q for q in questions if q != question_map["Deadline or milestones"]]
+
+    questions.extend(clarification_questions)
     if not questions:
         questions.append("Can you confirm that the details above accurately represent your expectations?")
 
