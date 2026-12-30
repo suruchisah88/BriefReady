@@ -29,7 +29,15 @@ FEATURE_RULES = [
     ("Product management", [r"\badd new products?\b", r"\bmanage products?\b", r"\bupdate products?\b", r"\bproduct management\b"]),
     ("Price management", [r"\bupdate prices?\b", r"\bmanage prices?\b", r"\bprice management\b"]),
     ("Order management", [r"\bmanage customer orders?\b", r"\bmanage orders?\b", r"\border management\b"]),
-    ("User authentication", [r"\blog ?in\b", r"\bsign ?up\b", r"\bauthentication\b", r"\buser accounts?\b"]),
+    ("User authentication", [r"\blog ?in\b", r"\bsign ?up\b", r"\bregister(?:ation)?\b", r"\bauthentication\b", r"\buser accounts?\b"]),
+    ("Student management system", [r"\bstudent management system\b", r"\bcollege management system\b", r"\bacademic management system\b"]),
+    ("Student portal", [r"\bstudents?\s+(?:can|should be able to)\s+(?:register|log ?in|view|check|download)\b", r"\bstudent portal\b"]),
+    ("Attendance management", [r"\battendance\b", r"\bupdate attendance\b", r"\battendance records?\b"]),
+    ("Marks management", [r"\bmarks?\b", r"\bgrades?\b", r"\bupload marks?\b", r"\bupdate marks?\b"]),
+    ("Academic reports", [r"\bacademic reports?\b", r"\breports?\b.*\bdownload\b", r"\bdownload\b.*\breports?\b", r"\breport cards?\b"]),
+    ("Teacher portal", [r"\bteachers?\b.*\b(?:upload|update|manage)\b", r"\bteacher portal\b"]),
+    ("Role-based access", [r"\b(?:students?|teachers?|admin(?:istrators?)?)\b.*\b(?:roles?|access|accounts?)\b", r"\brole[- ]based access\b", r"\buser roles?\b"]),
+    ("Account management", [r"\bmanage\s+(?:student|teacher|user)\s+accounts?\b", r"\baccount management\b"]),
     ("Search", [r"\bsearch(?:ing)?\s+(?:for|products?|items?)\b", r"\bsearch bar\b"]),
     ("Booking system", [r"\bbook(?:ing)?\b", r"\bappointments?\b", r"\breservations?\b"]),
 ]
@@ -147,6 +155,14 @@ DELIVERABLE_TEMPLATES = {
     "User authentication": "Registration and sign-in flows with the agreed account and access rules.",
     "Search": "A search feature that helps users find relevant products or content.",
     "Booking system": "A booking flow to submit and review reservations or appointments.",
+    "Student management system": "A college student-management application with agreed student, teacher, and administrator workflows.",
+    "Student portal": "A student portal for registration, sign-in, and access to personal academic information.",
+    "Attendance management": "Attendance records with student viewing and authorized teacher updates.",
+    "Marks management": "A marks module where authorized teachers can upload or update marks and students can view published results.",
+    "Academic reports": "Downloadable academic reports generated from the approved student records and assessment data.",
+    "Teacher portal": "A protected teacher workspace for the agreed attendance and marks tasks.",
+    "Role-based access": "Separate permissions for students, teachers, and admin staff based on their assigned roles.",
+    "Account management": "Admin tools to create, update, deactivate, and manage student and teacher accounts.",
 }
 
 
@@ -163,7 +179,15 @@ ACCEPTANCE_CRITERIA = {
     "Order management": ["An authorized admin can view submitted orders and key details.", "An admin can update an order through agreed statuses and the saved status is displayed correctly."],
     "User authentication": ["Users can complete the agreed registration and sign-in flow with valid credentials.", "Invalid credentials are rejected and protected account data is not exposed."],
     "Search": ["A customer can search by an agreed product name or keyword and see relevant results.", "A clear empty state appears when no results match."],
-    "Booking system": ["A user can submit a booking with all required details.", "Invalid or unavailable booking requests are prevented and successful submissions are confirmed."]
+    "Booking system": ["A user can submit a booking with all required details.", "Invalid or unavailable booking requests are prevented and successful submissions are confirmed."],
+    "Student management system": ["Student, teacher, and admin workflows are available according to the approved scope.", "Records and actions are saved correctly and can be retrieved by authorized users."],
+    "Student portal": ["A student can register and sign in using valid credentials.", "A student can access only their own permitted academic information."],
+    "Attendance management": ["A student can view attendance for the correct subjects or periods.", "An authorized teacher can add or update attendance and saved changes are reflected in the student view.", "Unauthorized users cannot modify attendance records."],
+    "Marks management": ["An authorized teacher can upload or update marks for the correct course and assessment.", "Students can view only their own published marks.", "Invalid marks and unauthorized changes are rejected."],
+    "Academic reports": ["A student can generate and download their own academic report in the agreed format.", "The report displays the correct student, subject, attendance, and marks data.", "A student cannot download another student’s report."],
+    "Teacher portal": ["An authenticated teacher can access the attendance and marks functions assigned to them.", "Teachers cannot access admin-only account management functions."],
+    "Role-based access": ["Student, teacher, and admin accounts receive only their approved permissions.", "Direct access to restricted pages or actions is denied for unauthorized roles."],
+    "Account management": ["Authorized admin staff can create, update, and deactivate student and teacher accounts.", "Account changes are saved and reflected in login/access permissions.", "Admin actions are restricted to authorized admin accounts."]
 }
 
 def build_deliverables(result):
