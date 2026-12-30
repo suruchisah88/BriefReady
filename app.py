@@ -167,7 +167,7 @@ if result:
     story += [Spacer(1, 6), Paragraph("Deliverables checklist", styles["Heading2"])]
     for item in deliverables:
         safe = item.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        story.append(Paragraph(f"☐ {safe}", styles["BodyText"]))
+        story.append(Paragraph(f"[ ] {safe}", styles["BodyText"]))
     story += [Spacer(1, 10), Paragraph("Approval note: Client review is required before scope, estimates, or implementation are finalized.", styles["Italic"])]
     pdf_doc.build(story)
     st.download_button(
