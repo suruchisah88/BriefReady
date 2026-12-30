@@ -111,6 +111,8 @@ def analyze_request(text):
             missing.append("Delivery or pickup method")
         if re.search(r"\bpayment", lower) and not re.search(r"\b(?:upi|card|cash|paypal|razorpay|stripe|net banking|payment gateway)\b", lower):
             missing.append("Payment methods")
+        if re.search(r"\b(?:delivery|shipping)\b", lower) and not re.search(r"\b(?:delivery area|delivery zone|service area|pin codes?|postal codes?|delivery radius|delivery fee|delivery charge)\b", lower):
+            missing.append("Delivery coverage and fees")
 
     question_map = {
         "Target users": "Who are the main users or customers, and what do they need to do?",
@@ -120,6 +122,7 @@ def analyze_request(text):
         "Success criteria": "How will you decide that the completed project is successful?",
         "Delivery or pickup method": "Will customers collect orders, receive home delivery, or need both options?",
         "Payment methods": "Which payment methods or payment gateway should the website support?",
+        "Delivery coverage and fees": "Which areas or postal codes will you deliver to, and what delivery fees or minimum-order rules should apply?",
     }
     questions = [question_map[area] for area in missing]
     unclear_questions = _clarification_questions(unclear)
