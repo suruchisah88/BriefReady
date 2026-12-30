@@ -66,7 +66,7 @@ def _clarification_questions(unclear):
     if terms & {"modern", "attractive", "professional", "unique"}:
         questions.append("What visual style and brand identity do you want? Can you share example websites, colours, or design references?")
     for item in unclear:
-        if item["detail"] not in {"as soon as possible", "soon", "modern", "attractive", "professional", "unique"}:
+        if item["detail"] not in {"as soon as possible", "soon", "modern", "attractive", "professional", "unique", "reasonable budget"}:
             questions.append(f"What specifically do you mean by “{item['detail']}” in this project?")
     return questions
 
