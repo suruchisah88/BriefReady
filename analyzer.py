@@ -109,8 +109,14 @@ def analyze_request(text):
     if re.search(r"\b(?:order|payment|delivery|shipping)\b", lower):
         if not re.search(r"\b(?:delivery|pickup|pick-up|collection|shipping)\b", lower):
             missing.append("Delivery or pickup method")
-        if re.search(r"\bpayment", lower) and not re.search(r"\b(?:upi|card|cash|paypal|razorpay|stripe|net banking|payment gateway)\b", lower):
+        if re.search(r"\bonline payments?\b|\bpay online\b|\bonline payment\b", lower) and not re.search(r"\b(?:razorpay|stripe|paypal|payu|cashfree|upi|net banking|payment gateway)\b", lower):
+            missing.append("Online payment gateway and methods")
+        elif re.search(r"\bpayment", lower) and not re.search(r"\b(?:upi|card|cash|paypal|razorpay|stripe|net banking|payment gateway)\b", lower):
             missing.append("Payment methods")
+        if re.search(r"\b(?:notification|notifications|notify|alert|alerts)\b", lower) and not re.search(r"\b(?:email|sms|whatsapp|in-app|push notification)\b", lower):
+            missing.append("Notification channel")
+        if re.search(r"\b(?:staff|admin|administrator)\b", lower) and not re.search(r"\b(?:role[- ]based|permissions?|access levels?|staff roles?)\b", lower):
+            missing.append("Staff roles and permissions")
         if re.search(r"\b(?:delivery|shipping)\b", lower) and not re.search(r"\b(?:delivery area|delivery zone|service area|pin codes?|postal codes?|delivery radius|delivery fee|delivery charge)\b", lower):
             missing.append("Delivery coverage and fees")
 
@@ -122,6 +128,9 @@ def analyze_request(text):
         "Success criteria": "How will you decide that the completed project is successful?",
         "Delivery or pickup method": "Will customers collect orders, receive home delivery, or need both options?",
         "Payment methods": "Which payment methods or payment gateway should the website support?",
+        "Online payment gateway and methods": "Which online payment methods and gateway should be supported (for example UPI, cards, net banking, or a named provider)?",
+        "Notification channel": "How should customers receive order updates: email, SMS, WhatsApp, push notifications, or in-app messages?",
+        "Staff roles and permissions": "Which staff roles will use the admin area, and what should each role be allowed to view or change?",
         "Delivery coverage and fees": "Which areas or postal codes will you deliver to, and what delivery fees or minimum-order rules should apply?",
     }
     questions = [question_map[area] for area in missing]
