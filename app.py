@@ -71,6 +71,9 @@ if result:
     for item in deliverables:
         st.markdown(f"**{item['requirement']}**")
         st.markdown(f"- [ ] {item['deliverable']}")
+        st.markdown("**Acceptance criteria**")
+        for criterion in item["acceptance_criteria"]:
+            st.markdown(f"- [ ] {criterion}")
         if item["evidence"]:
             st.caption(f"Based on: “{item['evidence']}”")
 
@@ -98,7 +101,8 @@ if result:
         st.session_state["briefready_original"], result, edited_questions, statuses
     )
     checklist_section = "\n\n## 7. Deliverables checklist\n" + "\n".join(
-        f"- [ ] **{item['requirement']}** — {item['deliverable']}"
+        f"- [ ] **{item['requirement']}** — {item['deliverable']}\\n"
+        + "\\n".join(f"  - [ ] Acceptance: {criterion}" for criterion in item["acceptance_criteria"])
         for item in deliverables
     )
     edited_brief = st.text_area(
