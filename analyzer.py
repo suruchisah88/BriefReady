@@ -35,7 +35,7 @@ FEATURE_RULES = [
 ]
 
 AREA_CHECKS = [
-    ("Target users", [r"\btarget(?:ed)?\s+(?:users?|audience)\b", r"\bfor\s+(?:customers|students|teachers|employees|business owners|small businesses)\b", r"\bintended users?\b", r"\bcustomers?\b"]),
+    ("Target users", [r"\btarget(?:ed)?\s+(?:users?|audience)\b", r"\bfor\s+(?:customers|students|teachers|employees|business owners|small businesses)\b", r"\bintended users?\b", r"\bcustomer(?:s)?\b", r"\bclients?\b", r"\bvisitors?\b"]),
     ("Design or branding references", [r"\bdesign reference(?:s)?\b", r"\bexample websites?\b", r"\bcolour palette\b", r"\bcolor palette\b", r"\bbrand guidelines?\b", r"\bwireframes?\b"]),
     ("Budget or resource limits", [r"(?:₹|rs\.?\s*)\s*\d", r"\$\s*\d", r"\b(?:budget|cost)\s+(?:of|between|under|below|up to)\s*(?:₹|rs\.?|\$)?\s*\d", r"\b\d+\s*(?:to|-)\s*\d+\s*(?:rupees|inr|usd|dollars)\b"]),
     ("Deadline or milestones", [r"\bby\s+\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b", r"\bby\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b", r"\bwithin\s+\d+\s+(?:days?|weeks?|months?)\b", r"\b\d+\s+(?:days?|weeks?|months?)\s+from now\b"]),
@@ -116,6 +116,17 @@ def analyze_request(text):
     if unclear_terms & {"as soon as possible", "soon"}:
         questions = [q for q in questions if not q.startswith("What is the required delivery date")]
     questions.extend(unclear_questions)
+
+    # Remove repeated questions and avoid asking twice about the same missing decision.
+    normalized_questions = []
+    seen_questions = set()
+    for question in questions:
+        key = re.sub(r"[^a-z0-9]+", " ", question.lower()).strip()
+        if key and key not in seen_questions:
+            normalized_questions.append(question)
+            seen_questions.add(key)
+    questions = normalized_questions
+
     if not questions:
         questions.append("Can you confirm that the details above accurately represent your expectations?")
 
