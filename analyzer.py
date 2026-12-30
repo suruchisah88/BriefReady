@@ -149,30 +149,61 @@ DELIVERABLE_TEMPLATES = {
     "Booking system": "A booking flow to submit and review reservations or appointments.",
 }
 
+
+ACCEPTANCE_CRITERIA = {
+    "Website": ["All agreed pages open from navigation without broken links.", "Business name, contact details, and agreed information are displayed correctly."],
+    "Product catalogue": ["Each published product shows its agreed name, category, description, image, and current price.", "Customers can browse agreed categories and open product details."],
+    "Online ordering": ["A customer can select an available product, review the cart, and submit an order.", "The submitted order is saved and visible in the admin order view with a reference.", "Unavailable products and invalid quantities cannot be submitted."],
+    "Online payments": ["A successful test payment records a successful status and shows confirmation.", "Failed, cancelled, and pending payments are not marked as paid.", "Sensitive payment data is not exposed in the client interface."],
+    "Contact option": ["A customer can submit an enquiry using the agreed contact method.", "A valid submission shows confirmation and reaches the agreed business contact.", "Required fields and invalid email formats are checked."],
+    "Responsive design": ["Agreed pages remain readable and usable at common mobile, tablet, and desktop widths.", "Navigation, forms, product cards, and checkout controls do not overlap or require unintended horizontal scrolling."],
+    "Admin panel": ["Only authenticated, authorized staff can access protected admin pages and actions.", "Unauthenticated users are denied access to admin functions."],
+    "Product management": ["An authorized admin can add, edit, and remove or deactivate a product.", "Changes are saved and reflected in the customer-facing catalogue."],
+    "Price management": ["An authorized admin can update a product price using the agreed currency and format.", "Updated prices appear consistently in the catalogue and new orders.", "Invalid or negative prices are rejected."],
+    "Order management": ["An authorized admin can view submitted orders and key details.", "An admin can update an order through agreed statuses and the saved status is displayed correctly."],
+    "User authentication": ["Users can complete the agreed registration and sign-in flow with valid credentials.", "Invalid credentials are rejected and protected account data is not exposed."],
+    "Search": ["A customer can search by an agreed product name or keyword and see relevant results.", "A clear empty state appears when no results match."],
+    "Booking system": ["A user can submit a booking with all required details.", "Invalid or unavailable booking requests are prevented and successful submissions are confirmed."]
+}
+
 def build_deliverables(result):
-    """Turn detected requirements into concrete, reviewable project outputs."""
+    """Create deliverables with testable acceptance criteria."""
     items = []
     for requirement in result.get("confirmed", []):
         label = requirement.get("detail", "")
         output = DELIVERABLE_TEMPLATES.get(
-            label, f"A working, testable implementation of the {label.lower()} requirement."
+            label, "A working, testable implementation of the " + label.lower() + " requirement."
         )
+        criteria = ACCEPTANCE_CRITERIA.get(label, [
+            "The feature works as agreed in the approved project scope.",
+            "The feature is tested with a normal use case and an invalid or error case.",
+            "The client reviews the result and confirms the agreed behaviour."
+        ])
         items.append({
             "requirement": label,
             "deliverable": output,
-            "evidence": requirement.get("evidence", ""),
+            "acceptance_criteria": criteria,
+            "evidence": requirement.get("evidence", "")
         })
     items.extend([
         {
             "requirement": "Client clarification",
             "deliverable": "Record client answers and confirm all unclear wording and missing decisions.",
-            "evidence": "",
+            "acceptance_criteria": [
+                "Every clarification question has a recorded answer or an explicit not-applicable decision.",
+                "Open assumptions, constraints, and dependencies are documented."
+            ],
+            "evidence": ""
         },
         {
             "requirement": "Final approval",
             "deliverable": "Obtain client approval of the project scope and final brief before implementation.",
-            "evidence": "",
-        },
+            "acceptance_criteria": [
+                "The client reviews the final scope, deliverables, assumptions, and exclusions.",
+                "Approval is recorded before implementation or estimates are treated as final."
+            ],
+            "evidence": ""
+        }
     ])
     return items
 
