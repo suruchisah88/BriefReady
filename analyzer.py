@@ -25,7 +25,7 @@ FEATURE_RULES = [
     ("Online payments", [r"\bonline payments?\b", r"\bpayment(?:s)?\s+(?:through|on|via)\s+(?:the\s+)?website\b", r"\bpayment integration\b", r"\bpay online\b"]),
     ("Contact option", [r"\bcontact us\b", r"\bcontact form\b", r"\bask questions\b", r"\bget in touch\b"]),
     ("Responsive design", [r"\bmobile phones?\b", r"\bmobile devices?\b", r"\bcomputers?\b", r"\bdesktop\b", r"\bresponsive\b", r"\bmobile and desktop\b"]),
-    ("Admin panel", [r"\badmin(?:istrator)?\s+(?:panel|dashboard|area)\b", r"\badministration panel\b"]),
+    ("Admin panel", [r"\badmin(?:istrator)?\s+(?:panel|dashboard|area|staff)\b", r"\badministration panel\b", r"\badmin staff\b"]),
     ("Product management", [r"\badd new products?\b", r"\bmanage products?\b", r"\bupdate products?\b", r"\bproduct management\b"]),
     ("Price management", [r"\bupdate prices?\b", r"\bmanage prices?\b", r"\bprice management\b"]),
     ("Order management", [r"\bmanage customer orders?\b", r"\bmanage orders?\b", r"\border management\b"]),
@@ -142,7 +142,7 @@ def analyze_request(text):
 
 
 DELIVERABLE_TEMPLATES = {
-    "Website": "A complete bakery website with agreed pages, navigation, and business information.",
+    "Website": "A complete website with the agreed pages, navigation, and organization or business information.",
     "Product catalogue": "A browsable product catalogue with agreed categories, product names, descriptions, images, and prices.",
     "Online ordering": "A customer ordering flow covering product selection, cart review, and order submission.",
     "Online payments": "An agreed payment gateway integration with payment status and confirmation handling.",
