@@ -178,7 +178,7 @@ def analyze_request(text):
 
 
 DELIVERABLE_TEMPLATES = {
-    "Website": "A complete website with the agreed pages, navigation, and organization or business information.",
+    "Website": "A complete website with the agreed pages, navigation, and relevant organization information.",
     "Product catalogue": "A browsable product catalogue with agreed categories, product names, descriptions, images, and prices.",
     "Online ordering": "A customer ordering flow covering product selection, cart review, and order submission.",
     "Shopping cart": "A cart where customers can add food items, change quantities, review totals, and proceed to checkout.",
@@ -215,7 +215,7 @@ DELIVERABLE_TEMPLATES = {
 
 
 ACCEPTANCE_CRITERIA = {
-    "Website": ["All agreed pages open from navigation without broken links.", "Business name, contact details, and agreed information are displayed correctly."],
+    "Website": ["All agreed pages open from navigation without broken links.", "The organization name and all agreed website information are displayed correctly."],
     "Product catalogue": ["Each published product shows its agreed name, category, description, image, and current price.", "Customers can browse agreed categories and open product details."],
     "Online ordering": ["A customer can select an available product, review the cart, and submit an order.", "The submitted order is saved and visible in the admin order view with a reference.", "Unavailable products and invalid quantities cannot be submitted."],
     "Shopping cart": ["Customers can add menu items to the cart and change quantities or remove items.", "The cart displays correct item prices, quantities, and order subtotal before checkout."],
