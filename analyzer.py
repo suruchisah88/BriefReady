@@ -1,51 +1,54 @@
 import re
 
 VAGUE_TERMS = {
-    "as soon as possible": "The deadline needs a specific date.",
+    "as soon as possible": "The deadline needs a specific date or agreed milestone.",
     "user-friendly": "The target users and expected ease of use are not specified.",
-    "modern": "“Modern” can mean different visual styles.",
+    "modern": "“Modern” can mean different visual styles; ask for examples.",
     "attractive": "The visual preferences or design references are missing.",
+    "professional": "The expected brand tone and visual standards are not defined.",
     "fast": "No measurable speed or response-time target is given.",
     "soon": "No exact deadline or milestone is stated.",
     "secure": "The required security expectations are not described.",
+    "reasonable budget": "A numeric budget range or cost limit is needed.",
     "cheap": "No budget range or cost limit is specified.",
     "easy": "The expected user actions or level of simplicity are unclear.",
     "simple": "The expected scope of “simple” needs clarification.",
     "best": "The success criteria for “best” are not defined.",
     "advanced": "The expected advanced capabilities are not listed.",
+    "unique": "The desired points of difference are not described.",
 }
 
-AREA_CHECKS = [
-    ("Target users", [r"\buser(?:s)?\b", r"\bcustomer(?:s)?\b", r"\baudien(?:ce|ces)\b", r"\bstudent(?:s)?\b", r"\bteacher(?:s)?\b", r"\badmin(?:istrator)?s?\b"]),
-    ("Core features", [r"\bfeature(?:s)?\b", r"\bfunction(?:ality|s)?\b", r"\ballow\b", r"\benable\b", r"\bshould\b", r"\bmust\b", r"\bview\b", r"\bcontact\b", r"\bshow\b", r"\bdisplay\b"]),
-    ("Platform or device", [r"\bwebsite\b", r"\bweb app\b", r"\bmobile app\b", r"\bandroid\b", r"\bios\b", r"\bdesktop\b"]),
-    ("Design or branding references", [r"\bdesign\b", r"\bcolou?r\b", r"\bbrand(?:ing)?\b", r"\blogo\b", r"\blayout\b"]),
-    ("Budget or resource limits", [r"\bbudget\b", r"\bcost\b", r"\bprice\b", r"₹", r"\$"]),
-    ("Deadline or milestones", [r"\bdeadline\b", r"\bdue date\b", r"\bby\s+(?:\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", r"\bwithin\b", r"\bweeks?\b", r"\bmonths?\b"]),
-    ("Success criteria", [r"\bsuccess\b", r"\bmeasure(?:ment)?\b", r"\bmetrics?\b", r"\bgoal\b", r"\btarget\b"]),
+FEATURE_RULES = [
+    ("Website", [r"\bwebsite\b", r"\bweb site\b"]),
+    ("Product catalogue", [r"\b(?:product|item)s?\s+(?:catalog(?:ue)?|listing|list)\b", r"\b(?:see|view|browse|display|show)\s+(?:all\s+)?(?:our\s+)?(?:cakes|pastries|cookies|products|items)\b", r"\bproduct catalogue\b"]),
+    ("Online ordering", [r"\bonline order(?:ing)?\b", r"\border(?:s|ing)?\s+(?:online|through the website|on the website)\b", r"\bcustomers?\s+(?:can|should be able to)\s+order\b"]),
+    ("Online payments", [r"\bonline payments?\b", r"\bpayment(?:s)?\s+(?:through|on|via)\s+(?:the\s+)?website\b", r"\bpayment integration\b", r"\bpay online\b"]),
+    ("Contact option", [r"\bcontact us\b", r"\bcontact form\b", r"\bask questions\b", r"\bget in touch\b"]),
+    ("Responsive design", [r"\bmobile phones?\b", r"\bmobile devices?\b", r"\bcomputers?\b", r"\bdesktop\b", r"\bresponsive\b", r"\bmobile and desktop\b"]),
+    ("Admin panel", [r"\badmin(?:istrator)?\s+(?:panel|dashboard|area)\b", r"\badministration panel\b"]),
+    ("Product management", [r"\badd new products?\b", r"\bmanage products?\b", r"\bupdate products?\b", r"\bproduct management\b"]),
+    ("Price management", [r"\bupdate prices?\b", r"\bmanage prices?\b", r"\bprice management\b"]),
+    ("Order management", [r"\bmanage customer orders?\b", r"\bmanage orders?\b", r"\border management\b"]),
+    ("User authentication", [r"\blog ?in\b", r"\bsign ?up\b", r"\bauthentication\b", r"\buser accounts?\b"]),
+    ("Search", [r"\bsearch(?:ing)?\s+(?:for|products?|items?)\b", r"\bsearch bar\b"]),
+    ("Booking system", [r"\bbook(?:ing)?\b", r"\bappointments?\b", r"\breservations?\b"]),
 ]
 
-CONFIRMED_PATTERNS = [
-    r"\b(?:website|web app|mobile app|android app|ios app|desktop app)\b",
-    r"\b(?:login|sign up|payment|booking|search|dashboard|contact form|user profile)\b",
-    r"\b(?:for|targeting)\s+(?:small businesses|students|teachers|customers|employees|business owners)\b",
-    r"\b(?:view|browse|see|display|show)\s+(?:the\s+)?products?\b",
-    r"\b(?:contact|message|call|email)\s+(?:us|the business|the bakery|the team)\b",
+AREA_CHECKS = [
+    ("Target users", [r"\btarget(?:ed)?\s+(?:users?|audience)\b", r"\bfor\s+(?:customers|students|teachers|employees|business owners|small businesses)\b", r"\bintended users?\b"]),
+    ("Design or branding references", [r"\bdesign reference(?:s)?\b", r"\bexample websites?\b", r"\bcolour palette\b", r"\bcolor palette\b", r"\bbrand guidelines?\b", r"\bwireframes?\b"]),
+    ("Budget or resource limits", [r"(?:₹|rs\.?\s*)\s*\d", r"\$\s*\d", r"\b(?:budget|cost)\s+(?:of|between|under|below|up to)\s*(?:₹|rs\.?|\$)?\s*\d", r"\b\d+\s*(?:to|-)\s*\d+\s*(?:rupees|inr|usd|dollars)\b"]),
+    ("Deadline or milestones", [r"\bby\s+\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b", r"\bby\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b", r"\bwithin\s+\d+\s+(?:days?|weeks?|months?)\b", r"\b\d+\s+(?:days?|weeks?|months?)\s+from now\b"]),
+    ("Success criteria", [r"\bsuccess criteria\b", r"\bmeasure(?:ment)?\b", r"\bmetrics?\b", r"\bgoal(?:s)?\b", r"\btarget(?:s)?\b", r"\bacceptance criteria\b"]),
 ]
 
 def _sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
 
-def _contains_any(text, patterns):
-    return any(re.search(pattern, text, flags=re.IGNORECASE) for pattern in patterns)
-
 def _find_unclear_terms(lower):
-    # Match longer phrases first so "soon" is not separately reported inside
-    # "as soon as possible".
     matches = []
     covered = []
-    terms = sorted(VAGUE_TERMS.items(), key=lambda item: len(item[0]), reverse=True)
-    for term, reason in terms:
+    for term, reason in sorted(VAGUE_TERMS.items(), key=lambda item: len(item[0]), reverse=True):
         pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)")
         for match in pattern.finditer(lower):
             span = match.span()
@@ -58,15 +61,12 @@ def _find_unclear_terms(lower):
 def _clarification_questions(unclear):
     terms = {item["detail"] for item in unclear}
     questions = []
-    time_terms = {"as soon as possible", "soon"}
-    design_terms = {"modern", "attractive"}
-    if terms & time_terms:
-        questions.append("What exact delivery date or milestones do you need, and what does “as soon as possible” mean for this project?")
-    if terms & design_terms:
-        questions.append("What visual style do you mean by “modern” or “attractive”? Can you share examples or design references?")
-    grouped = time_terms | design_terms
+    if terms & {"as soon as possible", "soon"}:
+        questions.append("What exact delivery date or milestones do you need?")
+    if terms & {"modern", "attractive", "professional", "unique"}:
+        questions.append("What visual style and brand identity do you want? Can you share example websites, colours, or design references?")
     for item in unclear:
-        if item["detail"] not in grouped:
+        if item["detail"] not in {"as soon as possible", "soon", "modern", "attractive", "professional", "unique"}:
             questions.append(f"What specifically do you mean by “{item['detail']}” in this project?")
     return questions
 
@@ -74,46 +74,48 @@ def analyze_request(text):
     original = text.strip()
     lower = original.lower()
     sentences = _sentences(original)
-
     unclear = _find_unclear_terms(lower)
 
     confirmed = []
     seen = set()
-    for sentence in sentences:
-        for pattern in CONFIRMED_PATTERNS:
-            for match in re.finditer(pattern, sentence, flags=re.IGNORECASE):
-                phrase = match.group(0)
-                key = phrase.casefold()
+    for label, patterns in FEATURE_RULES:
+        for sentence in sentences:
+            if any(re.search(pattern, sentence, flags=re.IGNORECASE) for pattern in patterns):
+                key = label.casefold()
                 if key not in seen:
-                    confirmed.append({"detail": phrase, "evidence": sentence})
+                    confirmed.append({"detail": label, "evidence": sentence})
                     seen.add(key)
+                break
 
     missing = [
         area for area, patterns in AREA_CHECKS
-        if not _contains_any(lower, patterns)
+        if not any(re.search(pattern, lower, flags=re.IGNORECASE) for pattern in patterns)
     ]
 
+    # Ask context-specific questions only when the request makes the topic relevant.
+    if re.search(r"\b(?:order|payment|delivery|shipping)\b", lower):
+        if not re.search(r"\b(?:delivery|pickup|pick-up|collection|shipping)\b", lower):
+            missing.append("Delivery or pickup method")
+        if re.search(r"\bpayment", lower) and not re.search(r"\b(?:upi|card|cash|paypal|razorpay|stripe|net banking|payment gateway)\b", lower):
+            missing.append("Payment methods")
+
     question_map = {
-        "Target users": "Who will use the product, and what are their main needs?",
-        "Core features": "What are the essential tasks or features the product must support?",
-        "Platform or device": "Should this be a website, mobile app, desktop app, or another format?",
-        "Design or branding references": "Do you have preferred colours, branding, examples, or design references?",
-        "Budget or resource limits": "What budget or resource limits should the project follow?",
+        "Target users": "Who are the main users or customers, and what do they need to do?",
+        "Design or branding references": "Do you have preferred colours, branding, example websites, or design references?",
+        "Budget or resource limits": "What is the budget range or maximum project cost?",
         "Deadline or milestones": "What is the required delivery date, and are there interim milestones?",
         "Success criteria": "How will you decide that the completed project is successful?",
+        "Delivery or pickup method": "Will customers collect orders, receive home delivery, or need both options?",
+        "Payment methods": "Which payment methods or payment gateway should the website support?",
     }
     questions = [question_map[area] for area in missing]
-    clarification_questions = _clarification_questions(unclear)
-
-    # Avoid asking the same thing twice: vague design wording already creates
-    # a focused design question, and vague timing already creates a deadline question.
+    unclear_questions = _clarification_questions(unclear)
     unclear_terms = {item["detail"] for item in unclear}
-    if unclear_terms & {"modern", "attractive"}:
-        questions = [q for q in questions if q != question_map["Design or branding references"]]
+    if unclear_terms & {"modern", "attractive", "professional", "unique"}:
+        questions = [q for q in questions if not q.startswith("Do you have preferred colours")]
     if unclear_terms & {"as soon as possible", "soon"}:
-        questions = [q for q in questions if q != question_map["Deadline or milestones"]]
-
-    questions.extend(clarification_questions)
+        questions = [q for q in questions if not q.startswith("What is the required delivery date")]
+    questions.extend(unclear_questions)
     if not questions:
         questions.append("Can you confirm that the details above accurately represent your expectations?")
 
