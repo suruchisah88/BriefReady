@@ -37,7 +37,7 @@ FEATURE_RULES = [
     ("Academic reports", [r"\bacademic reports?\b", r"\breports?\b.*\bdownload\b", r"\bdownload\b.*\breports?\b", r"\breport cards?\b"]),
     ("Teacher portal", [r"\bteachers?\b.*\b(?:upload|update|manage)\b", r"\bteacher portal\b"]),
     ("Role-based access", [r"\b(?:students?|teachers?|admin(?:istrators?)?)\b.*\b(?:roles?|access|accounts?)\b", r"\brole[- ]based access\b", r"\buser roles?\b"]),
-    ("Account management", [r"\bmanage\s+(?:student|teacher|user)\s+accounts?\b", r"\baccount management\b"]),
+    ("Account management", [r"\bmanage\s+(?:(?:student|teacher|user)\s+accounts?|student and teacher accounts?)\b", r"\baccount management\b"]),
     ("Search", [r"\bsearch(?:ing)?\s+(?:for|products?|items?)\b", r"\bsearch bar\b"]),
     ("Booking system", [r"\bbook(?:ing)?\b", r"\bappointments?\b", r"\breservations?\b"]),
 ]
@@ -172,7 +172,7 @@ ACCEPTANCE_CRITERIA = {
     "Online ordering": ["A customer can select an available product, review the cart, and submit an order.", "The submitted order is saved and visible in the admin order view with a reference.", "Unavailable products and invalid quantities cannot be submitted."],
     "Online payments": ["A successful test payment records a successful status and shows confirmation.", "Failed, cancelled, and pending payments are not marked as paid.", "Sensitive payment data is not exposed in the client interface."],
     "Contact option": ["A customer can submit an enquiry using the agreed contact method.", "A valid submission shows confirmation and reaches the agreed business contact.", "Required fields and invalid email formats are checked."],
-    "Responsive design": ["Agreed pages remain readable and usable at common mobile, tablet, and desktop widths.", "Navigation, forms, product cards, and checkout controls do not overlap or require unintended horizontal scrolling."],
+    "Responsive design": ["Agreed pages remain readable and usable at common mobile, tablet, and desktop widths.", "Navigation, forms, tables, dashboards, and other interactive controls do not overlap or require unintended horizontal scrolling."],
     "Admin panel": ["Only authenticated, authorized staff can access protected admin pages and actions.", "Unauthenticated users are denied access to admin functions."],
     "Product management": ["An authorized admin can add, edit, and remove or deactivate a product.", "Changes are saved and reflected in the customer-facing catalogue."],
     "Price management": ["An authorized admin can update a product price using the agreed currency and format.", "Updated prices appear consistently in the catalogue and new orders.", "Invalid or negative prices are rejected."],
