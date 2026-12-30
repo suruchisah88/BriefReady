@@ -132,6 +132,50 @@ def analyze_request(text):
 
     return {"confirmed": confirmed, "unclear": unclear, "missing": missing, "questions": questions}
 
+
+DELIVERABLE_TEMPLATES = {
+    "Website": "A complete bakery website with agreed pages, navigation, and business information.",
+    "Product catalogue": "A browsable product catalogue with agreed categories, product names, descriptions, images, and prices.",
+    "Online ordering": "A customer ordering flow covering product selection, cart review, and order submission.",
+    "Online payments": "An agreed payment gateway integration with payment status and confirmation handling.",
+    "Contact option": "A contact page or form that lets customers send enquiries using the agreed contact details.",
+    "Responsive design": "Responsive page layouts tested on common mobile, tablet, and desktop screen sizes.",
+    "Admin panel": "A protected admin dashboard with access limited to authorized staff.",
+    "Product management": "Admin functions to add, edit, and remove catalogue products.",
+    "Price management": "Admin controls to update product prices and display the current prices to customers.",
+    "Order management": "An admin order view with the ability to review orders and update their status.",
+    "User authentication": "Registration and sign-in flows with the agreed account and access rules.",
+    "Search": "A search feature that helps users find relevant products or content.",
+    "Booking system": "A booking flow to submit and review reservations or appointments.",
+}
+
+def build_deliverables(result):
+    """Turn detected requirements into concrete, reviewable project outputs."""
+    items = []
+    for requirement in result.get("confirmed", []):
+        label = requirement.get("detail", "")
+        output = DELIVERABLE_TEMPLATES.get(
+            label, f"A working, testable implementation of the {label.lower()} requirement."
+        )
+        items.append({
+            "requirement": label,
+            "deliverable": output,
+            "evidence": requirement.get("evidence", ""),
+        })
+    items.extend([
+        {
+            "requirement": "Client clarification",
+            "deliverable": "Record client answers and confirm all unclear wording and missing decisions.",
+            "evidence": "",
+        },
+        {
+            "requirement": "Final approval",
+            "deliverable": "Obtain client approval of the project scope and final brief before implementation.",
+            "evidence": "",
+        },
+    ])
+    return items
+
 def build_markdown_brief(original, result, questions=None, statuses=None):
     questions = questions if questions is not None else result["questions"]
     statuses = statuses or {}
