@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.units import mm
-from analyzer import analyze_request, build_markdown_brief
+from analyzer import analyze_request, build_markdown_brief, build_deliverables
 
 st.set_page_config(page_title="BriefReady", page_icon="🧩", layout="wide")
 st.title("🧩 BriefReady")
@@ -62,19 +62,17 @@ if result:
         else:
             st.success("No common missing areas detected.")
 
-    # Checklist items are derived only from details explicitly detected in the request.
-    deliverables = [
-        f"Define and verify the deliverable for: {item['detail']} (based on: {item['evidence']})"
-        for item in result["confirmed"]
-    ]
-    deliverables.append("Obtain client confirmation for all unclear wording and missing decisions.")
-    deliverables.append("Review and approve the final project brief before implementation.")
-    
+    # Convert detected requirements into concrete, reviewable outputs.
+    deliverables = build_deliverables(result)
+
     st.divider()
     st.subheader("Deliverables checklist")
-    st.caption("Suggested work items based on the request. Confirm the exact deliverables with the client.")
+    st.caption("Each item describes an expected output. Confirm its exact scope and acceptance conditions with the client.")
     for item in deliverables:
-        st.markdown(f"- [ ] {item}")
+        st.markdown(f"**{item['requirement']}**")
+        st.markdown(f"- [ ] {item['deliverable']}")
+        if item["evidence"]:
+            st.caption(f"Based on: “{item['evidence']}”")
 
     st.divider()
     st.subheader("Requirement review and client approval")
@@ -100,7 +98,8 @@ if result:
         st.session_state["briefready_original"], result, edited_questions, statuses
     )
     checklist_section = "\n\n## 7. Deliverables checklist\n" + "\n".join(
-        f"- [ ] {item}" for item in deliverables
+        f"- [ ] **{item['requirement']}** — {item['deliverable']}"
+        for item in deliverables
     )
     edited_brief = st.text_area(
         "Review and edit before sharing",
