@@ -1,25 +1,42 @@
 # BriefReady
 
-**BriefReady** turns vague project requests into structured project briefs by separating explicitly stated details, vague wording, and missing information.
+**Turn unclear client requests into structured, reviewable project briefs.**
 
-## Features
+BriefReady is a Streamlit MVP for early-stage requirement clarification. It helps a developer or project team identify what a client has clearly requested, which phrases need clarification, and which important project decisions are still missing.
 
-- Paste a client's original project request.
-- Detect selected concrete details and show the exact source sentence as evidence.
-- Flag common vague terms such as "modern", "fast", and "soon" using whole-phrase matching.
-- Check for missing areas: target users, core features, platform, design references, budget, deadline, and success criteria.
-- Generate editable clarification questions.
-- Track missing requirement review states: pending, confirmed by client, or not applicable.
-- Edit the generated project brief.
-- Download the brief as Markdown or PDF.
-- Download structured analysis and requirement statuses as JSON.
+## Live demo
+
+https://briefready-suruchi.streamlit.app/
+
+## What it does
+
+1. Paste a client's original project request.
+2. Review detected requirements with the source sentence used as evidence.
+3. Identify vague wording and missing project information.
+4. Review and edit clarification questions for the client.
+5. Track missing-information decisions as pending, confirmed, or not applicable.
+6. Edit the generated project brief and deliverables checklist.
+7. Export the final brief as Markdown or PDF, and export analysis data as JSON.
+
+## Supported example project areas
+
+The rule-based analyzer includes patterns and deliverable checks for common website and application requests, including:
+
+- Business websites, product catalogues, ordering, carts, payments, and order management.
+- Student and academic management workflows.
+- College event management, event listings, registration, scheduling, venue management, check-in, and notifications.
+
+The analyzer is designed to report only features it recognizes in the request. It should not be treated as a complete requirements engine.
 
 ## Technology
 
-- Python
-- Streamlit
-- Regular expressions and transparent rule-based checks
-- ReportLab for PDF generation
+- **Python** — application logic
+- **Streamlit** — interactive web interface
+- **Regular expressions** — transparent, rule-based requirement and ambiguity detection
+- **ReportLab** — PDF generation
+- **JSON / Markdown** — structured data and portable project briefs
+
+No external AI API is required. The app uses transparent, rule-based text analysis.
 
 ## Run locally
 
@@ -39,23 +56,30 @@
    source .venv/bin/activate
    ```
 
-4. Install dependencies and run:
+4. Install dependencies and start the app:
 
    ```bash
    pip install -r requirements.txt
    streamlit run app.py
    ```
 
-## Implementation approach
+## Hackathon demo flow
 
-The analyzer uses phrase-boundary matching for vague terms, evidence snippets from the original request for selected concrete details, and pattern-based checks for common project information. The Streamlit interface displays the analysis, allows the user to edit client questions and the brief, tracks review states, and generates Markdown, JSON, and PDF downloads.
+Use one realistic request and demonstrate the complete workflow:
+
+1. Paste the college event management example.
+2. Show the stated requirements and their evidence.
+3. Point out vague terms and missing decisions such as event capacity, ticket pricing, and staff permissions.
+4. Review the generated client questions.
+5. Show the event-specific deliverables and acceptance criteria.
+6. Edit the project brief and download the PDF or Markdown export.
+
+For a quick second example, use a bakery website or online food delivery request to show that the tool is not limited to college events.
 
 ## Limitations
 
-This is a rule-based MVP, not a full AI language model. It may miss requirements or flag wording that a client considers sufficiently clear. Evidence snippets show where a detected phrase appeared; they do not prove that the requirement is complete or approved. A human must review the brief with the client before implementation.
+BriefReady is a **rule-based MVP, not a full AI language model**. It may miss requirements, misunderstand context, or flag wording that a client considers sufficiently clear. Detected evidence shows where a matching phrase appeared; it does not prove that a requirement is complete or approved. Generated deliverables and acceptance criteria are starting points and must be reviewed with the client before implementation.
 
-## Next improvements
+## Before implementation
 
-1. Expand requirement extraction and test it against a wider set of realistic project requests.
-2. Add a shareable client review/approval workflow.
-3. Improve report styling and support more export formats.
+Always confirm scope, assumptions, budget, timeline, dependencies, permissions, and acceptance criteria with the client. BriefReady supports that conversation; it does not replace it.
