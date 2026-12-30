@@ -1,11 +1,16 @@
 import io
 import json
+import importlib
 import streamlit as st
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.units import mm
-from analyzer import analyze_request, build_markdown_brief, build_deliverables
+import analyzer
+importlib.reload(analyzer)
+analyze_request = analyzer.analyze_request
+build_markdown_brief = analyzer.build_markdown_brief
+build_deliverables = analyzer.build_deliverables
 
 st.set_page_config(page_title="BriefReady", page_icon="🧩", layout="wide")
 st.title("🧩 BriefReady")
