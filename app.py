@@ -101,8 +101,8 @@ if result:
         st.session_state["briefready_original"], result, edited_questions, statuses
     )
     checklist_section = "\n\n## 7. Deliverables checklist\n" + "\n".join(
-        f"- [ ] **{item['requirement']}** — {item['deliverable']}\\n"
-        + "\\n".join(f"  - [ ] Acceptance: {criterion}" for criterion in item["acceptance_criteria"])
+        f"- [ ] **{item['requirement']}** — {item['deliverable']}\n"
+        + "\n".join(f"  - [ ] Acceptance: {criterion}" for criterion in item["acceptance_criteria"])
         for item in deliverables
     )
     edited_brief = st.text_area(
