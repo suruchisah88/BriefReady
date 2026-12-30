@@ -125,50 +125,42 @@ if result:
         file_name="briefready_analysis.json", mime="application/json",
     )
 
+    # Build the PDF from the user's edited brief so PDF and Markdown exports match.
+    from reportlab.platypus import KeepTogether
+    from xml.sax.saxutils import escape
+
     pdf_buffer = io.BytesIO()
     pdf_doc = SimpleDocTemplate(
         pdf_buffer, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm,
-        topMargin=18*mm, bottomMargin=18*mm,
+        topMargin=16*mm, bottomMargin=16*mm,
     )
     styles = getSampleStyleSheet()
-    story = [
-        Paragraph("BriefReady — Project Brief", styles["Title"]),
-        Spacer(1, 8),
-        Paragraph("Original client request", styles["Heading2"]),
-        Paragraph(st.session_state["briefready_original"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>"), styles["BodyText"]),
-        Spacer(1, 8),
-        Paragraph("Details stated in the request", styles["Heading2"]),
-    ]
-    for item in result["confirmed"]:
-        safe = item["detail"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        evidence = item["evidence"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        story.append(Paragraph(f"• <b>{safe}</b> — Evidence: {evidence}", styles["BodyText"]))
-    if not result["confirmed"]:
-        story.append(Paragraph("No sufficiently specific details detected.", styles["BodyText"]))
-    story += [Spacer(1, 6), Paragraph("Items needing clarification", styles["Heading2"])]
-    for item in result["unclear"]:
-        detail = item["detail"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        reason = item["reason"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        story.append(Paragraph(f"• <b>{detail}</b>: {reason}", styles["BodyText"]))
-    if not result["unclear"]:
-        story.append(Paragraph("No obvious vague phrases detected.", styles["BodyText"]))
-    story += [Spacer(1, 6), Paragraph("Missing information and review status", styles["Heading2"])]
-    for item in result["missing"]:
-        safe = item.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        status = statuses.get(item, "Pending client confirmation")
-        story.append(Paragraph(f"• {safe}: {status}", styles["BodyText"]))
-    if not result["missing"]:
-        story.append(Paragraph("No common missing areas detected.", styles["BodyText"]))
-    story += [Spacer(1, 6), Paragraph("Questions for the client", styles["Heading2"])]
-    for question in edited_questions:
-        if question.strip():
-            safe = question.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            story.append(Paragraph(f"• {safe}", styles["BodyText"]))
-    story += [Spacer(1, 6), Paragraph("Deliverables checklist", styles["Heading2"])]
-    for item in deliverables:
-        safe = item.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        story.append(Paragraph(f"[ ] {safe}", styles["BodyText"]))
-    story += [Spacer(1, 10), Paragraph("Approval note: Client review is required before scope, estimates, or implementation are finalized.", styles["Italic"])]
+    story = [Paragraph("BriefReady — Project Brief", styles["Title"]), Spacer(1, 8)]
+
+    for raw_line in edited_brief.splitlines():
+        line = raw_line.strip()
+        if not line:
+            story.append(Spacer(1, 4))
+            continue
+        if line.startswith("# "):
+            story.append(Paragraph(escape(line[2:]), styles["Title"]))
+        elif line.startswith("## "):
+            story.append(KeepTogether([
+                Spacer(1, 5),
+                Paragraph(escape(line[3:]), styles["Heading2"]),
+            ]))
+        elif line.startswith("### "):
+            story.append(Paragraph(escape(line[4:]), styles["Heading3"]))
+        elif line.startswith("- [ ] "):
+            story.append(Paragraph("[ ] " + escape(line[6:]), styles["BodyText"]))
+        elif line.startswith("- "):
+            story.append(Paragraph("• " + escape(line[2:]), styles["BodyText"]))
+        elif line.startswith("_") and line.endswith("_"):
+            story.append(Paragraph("<i>" + escape(line[1:-1]) + "</i>", styles["Italic"]))
+        else:
+            safe_line = escape(line).replace("**", "")
+            story.append(Paragraph(safe_line, styles["BodyText"]))
+
     pdf_doc.build(story)
     st.download_button(
         "Download polished project brief (.pdf)", data=pdf_buffer.getvalue(),
