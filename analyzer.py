@@ -45,6 +45,13 @@ FEATURE_RULES = [
     ("Account management", [r"\bmanage\s+(?:(?:student|teacher|user)\s+accounts?|student and teacher accounts?)\b", r"\baccount management\b"]),
     ("Search", [r"\bsearch(?:ing)?\s+(?:for|products?|items?|food items?)\b", r"\bsearch bar\b"]),
     ("Booking system", [r"\bbook(?:ing)?\b", r"\bappointments?\b", r"\breservations?\b"]),
+    ("Event management", [r"\bevent management system\b", r"\bmanage events?\b", r"\bcreate and manage events?\b"]),
+    ("Event catalogue", [r"\b(?:browse|view|see|list|display)\s+(?:upcoming\s+)?events?\b", r"\bevent listings?\b", r"\bevent catalogue\b"]),
+    ("Event registration", [r"\b(?:register|sign up)\s+for\s+(?:an?\s+)?events?\b", r"\bevent registration\b", r"\battendees?\s+(?:can|should be able to)\s+register\b"]),
+    ("Event scheduling", [r"\bevent schedules?\b", r"\bschedule\s+(?:an?\s+)?events?\b", r"\bevent dates? and times?\b"]),
+    ("Venue management", [r"\bvenue management\b", r"\bmanage event venues?\b", r"\bvenue availability\b"]),
+    ("Event check-in", [r"\b(?:event )?check[- ]?in\b", r"\bscan\s+(?:a\s+)?(?:qr|ticket)\b", r"\battendance at events?\b"]),
+    ("Event notifications", [r"\bevent notifications?\b", r"\bnotify attendees?\b", r"\bevent reminders?\b"]),
 ]
 
 AREA_CHECKS = [
@@ -115,10 +122,19 @@ def analyze_request(text):
             missing.append("Payment methods")
         if re.search(r"\b(?:notification|notifications|notify|alert|alerts)\b", lower) and not re.search(r"\b(?:email|sms|whatsapp|in-app|push notification)\b", lower):
             missing.append("Notification channel")
-        if re.search(r"\b(?:staff|admin|administrator)\b", lower) and not re.search(r"\b(?:role[- ]based|permissions?|access levels?|staff roles?)\b", lower):
-            missing.append("Staff roles and permissions")
         if re.search(r"\b(?:delivery|shipping)\b", lower) and not re.search(r"\b(?:delivery area|delivery zone|service area|pin codes?|postal codes?|delivery radius|delivery fee|delivery charge)\b", lower):
             missing.append("Delivery coverage and fees")
+
+    if re.search(r"\b(?:staff|admin|administrator|organizers?)\b", lower) and not re.search(r"\b(?:role[- ]based|permissions?|access levels?|staff roles?)\b", lower):
+        missing.append("Staff roles and permissions")
+
+    if re.search(r"\bevent\b", lower):
+        if not re.search(r"\b(?:venue|location|campus|hall|auditorium|online)\b", lower):
+            missing.append("Event venue or location")
+        if not re.search(r"\b(?:capacity|maximum attendees?|limited seats?|seat limit)\b", lower):
+            missing.append("Event capacity")
+        if not re.search(r"\b(?:free|₹|rs\.?\s*\d|ticket price|paid event|payment)\b", lower):
+            missing.append("Event fees or ticket pricing")
 
     question_map = {
         "Target users": "Who are the main users or customers, and what do they need to do?",
@@ -131,6 +147,9 @@ def analyze_request(text):
         "Online payment gateway and methods": "Which online payment methods and gateway should be supported (for example UPI, cards, net banking, or a named provider)?",
         "Notification channel": "How should customers receive order updates: email, SMS, WhatsApp, push notifications, or in-app messages?",
         "Staff roles and permissions": "Which staff roles will use the admin area, and what should each role be allowed to view or change?",
+        "Event venue or location": "Where will each event take place: on campus, at a specified venue, or online?",
+        "Event capacity": "Is there a maximum number of attendees or a seat limit for each event?",
+        "Event fees or ticket pricing": "Are events free or paid, and if paid, what ticket categories and prices are required?",
         "Delivery coverage and fees": "Which areas or postal codes will you deliver to, and what delivery fees or minimum-order rules should apply?",
     }
     questions = [question_map[area] for area in missing]
@@ -177,6 +196,13 @@ DELIVERABLE_TEMPLATES = {
     "User authentication": "Registration and sign-in flows with the agreed account and access rules.",
     "Search": "A search feature that helps users find relevant products or content.",
     "Booking system": "A booking flow to submit and review reservations or appointments.",
+    "Event management": "An event management workspace for authorized organizers to create, update, publish, and manage college events.",
+    "Event catalogue": "An event listing with titles, descriptions, dates, times, and registration availability.",
+    "Event registration": "An attendee registration flow with confirmation and a record of each successful registration.",
+    "Event scheduling": "Event schedules showing agreed dates, start and end times, and any schedule changes.",
+    "Venue management": "Tools to assign event venues and check venue availability for scheduled events.",
+    "Event check-in": "An attendee check-in process using an approved attendee list, ticket, or QR code.",
+    "Event notifications": "Event confirmations and reminders sent through the agreed notification channel.",
     "Student management system": "A college student-management application with agreed student, teacher, and administrator workflows.",
     "Student portal": "A student portal for registration, sign-in, and access to personal academic information.",
     "Attendance management": "Attendance records with student viewing and authorized teacher updates.",
@@ -207,6 +233,13 @@ ACCEPTANCE_CRITERIA = {
     "User authentication": ["Users can complete the agreed registration and sign-in flow with valid credentials.", "Invalid credentials are rejected and protected account data is not exposed."],
     "Search": ["A customer can search by an agreed product name or keyword and see relevant results.", "A clear empty state appears when no results match."],
     "Booking system": ["A user can submit a booking with all required details.", "Invalid or unavailable booking requests are prevented and successful submissions are confirmed."],
+    "Event management": ["Authorized organizers can create, edit, publish, and cancel events.", "Changes are saved and displayed accurately in the event listings."],
+    "Event catalogue": ["Published events show the correct title, description, date, time, and registration status.", "Users can open an event to view its full details."],
+    "Event registration": ["An eligible attendee can register for an available event.", "Successful registrations are recorded and duplicate or closed registrations are handled correctly."],
+    "Event scheduling": ["Each event displays its approved date, start time, and end time.", "Schedule changes are reflected consistently in event details and attendee views."],
+    "Venue management": ["Authorized organizers can assign an available venue to an event.", "Conflicting venue bookings are prevented or clearly flagged."],
+    "Event check-in": ["Authorized staff can mark a registered attendee as checked in.", "An attendee cannot be checked in more than once without an explicit correction process."],
+    "Event notifications": ["Registered attendees receive notifications through the agreed channel.", "Notifications contain the correct event details and do not confirm failed registrations."],
     "Student management system": ["Student, teacher, and admin workflows are available according to the approved scope.", "Records and actions are saved correctly and can be retrieved by authorized users."],
     "Student portal": ["A student can register and sign in using valid credentials.", "A student can access only their own permitted academic information."],
     "Attendance management": ["A student can view attendance for the correct subjects or periods.", "An authorized teacher can add or update attendance and saved changes are reflected in the student view.", "Unauthorized users cannot modify attendance records."],
