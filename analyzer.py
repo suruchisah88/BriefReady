@@ -263,6 +263,27 @@ def build_deliverables(result):
             "The feature is tested with a normal use case and an invalid or error case.",
             "The client reviews the result and confirms the agreed behaviour."
         ])
+
+        # Tailor the general website deliverable to the project domain when
+        # event-management requirements are explicitly present in the request.
+        event_labels = {
+            "Event management", "Event catalogue", "Event registration",
+            "Event scheduling", "Venue management", "Event check-in",
+            "Event notifications"
+        }
+        detected_labels = {
+            item.get("detail") for item in result.get("confirmed", [])
+        }
+        if label == "Website" and detected_labels.intersection(event_labels):
+            output = (
+                "A complete college event management website with the agreed pages, "
+                "navigation, event information, and registration features."
+            )
+            criteria = [
+                "Students can navigate to event listings and view event details.",
+                "All agreed website pages and navigation links work correctly.",
+                "College event information is displayed accurately."
+            ]
         items.append({
             "requirement": label,
             "deliverable": output,
